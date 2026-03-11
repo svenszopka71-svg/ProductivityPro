@@ -47,7 +47,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               onPressed: () => setState(() { _weekStart = _weekStart.add(const Duration(days: 7)); _selectedDate = _weekStart; })),
           ]),
         ),
-        Container(height: 80, padding: const EdgeInsets.symmetric(horizontal: 12),
+        SizedBox(
+          height: 80,
           child: Row(children: List.generate(7, (i) {
             final date = _weekStart.add(Duration(days: i));
             final isSel = date.day == _selectedDate.day && date.month == _selectedDate.month && date.year == _selectedDate.year;
@@ -55,42 +56,79 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             final taskCount = ref.watch(tasksForDateProvider(date)).length;
             return Expanded(child: GestureDetector(
               onTap: () => setState(() => _selectedDate = date),
-              child: Container(margin: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(
-                color: isSel ? AppTheme.primary : AppTheme.surface, borderRadius: BorderRadius.circular(12),
-                border: isToday && !isSel ? Border.all(color: AppTheme.primary, width: 2) : null),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: isSel ? AppTheme.primary : AppTheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: isToday && !isSel ? Border.all(color: AppTheme.primary, width: 2) : null,
+                ),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text(DateFormat('E').format(date).substring(0, 2), style: GoogleFonts.inter(fontSize: 11, color: isSel ? Colors.white70 : AppTheme.mutedText)),
                   const Gap(4),
                   Text(date.day.toString(), style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-                  taskCount > 0 ? Container(margin: const EdgeInsets.only(top: 4), width: 6, height: 6, 
-                    decoration: BoxDecoration(color: isSel ? Colors.white : AppTheme.secondary, shape: BoxShape.circle)) : const SizedBox.shrink(),
-                ])),
-              )),
-          }))).animate().fadeIn(delay: 100.ms),
+                  if (taskCount > 0)
+                    Container(
+                      margin: const EdgeInsets.only(top: 4),
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(color: isSel ? Colors.white : AppTheme.secondary, shape: BoxShape.circle),
+                    ),
+                ]),
+              ),
+            ));
+          })),
+        ).animate().fadeIn(delay: 100.ms),
         const Gap(16),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Row(children: [
-          Text(DateFormat('EEEE, d. MMMM').format(_selectedDate), style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-          const Spacer(),
-          Text(tasks.length.toString() + ' Aufgaben', style: GoogleFonts.inter(fontSize: 14, color: AppTheme.mutedText)),
-        ])).animate().fadeIn(delay: 150.ms),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: [
+            Text(DateFormat('EEEE, d. MMMM').format(_selectedDate), style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+            const Spacer(),
+            Text(tasks.length.toString() + ' Aufgaben', style: GoogleFonts.inter(fontSize: 14, color: AppTheme.mutedText)),
+          ]),
+        ).animate().fadeIn(delay: 150.ms),
         const Gap(12),
-        Expanded(child: tasks.isEmpty 
-          ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.event_available_rounded, size: 48, color: AppTheme.mutedText),
-              const Gap(12),
-              Text('Keine Aufgaben für diesen Tag', style: GoogleFonts.inter(fontSize: 14, color: AppTheme.mutedText)),
-            ]))
-          : ListView.builder(padding: const EdgeInsets.symmetric(horizontal: 20), itemCount: tasks.length, 
-              itemBuilder: (ctx, i) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Container(
-                padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppTheme.border)),
-                child: Row(children: [
-                  Container(width: 4, height: 35, decoration: BoxDecoration(color: tasks[i].priorityColor, borderRadius: BorderRadius.circular(2))),
-                  const Gap(12),
-                  Expanded(child: Text(tasks[i].title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
-                  if (tasks[i].isCompleted) Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: AppTheme.secondary, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 14))
-                  else Icon(Icons.circle_outlined, color: tasks[i].priorityColor, size: 20),
-                ])).animate().fadeIn(delay: Duration(milliseconds: 200 + i * 50))))),
+        Expanded(
+          child: tasks.isEmpty
+            ? Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.event_available_rounded, size: 48, color: AppTheme.mutedText),
+                const Gap(12),
+                Text('Keine Aufgaben für diesen Tag', style: GoogleFonts.inter(fontSize: 14, color: AppTheme.mutedText)),
+              ]))
+            : ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: tasks.length,
+                itemBuilder: (ctx, i) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(children: [
+                      Container(
+                        width: 4,
+                        height: 35,
+                        decoration: BoxDecoration(color: tasks[i].priorityColor, borderRadius: BorderRadius.circular(2)),
+                      ),
+                      const Gap(12),
+                      Expanded(child: Text(tasks[i].title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white))),
+                      if (tasks[i].isCompleted)
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(color: AppTheme.secondary, shape: BoxShape.circle),
+                          child: const Icon(Icons.check_rounded, color: Colors.white, size: 14),
+                        )
+                      else
+                        Icon(Icons.circle_outlined, color: tasks[i].priorityColor, size: 20),
+                    ]),
+                  ).animate().fadeIn(delay: Duration(milliseconds: 200 + i * 50)),
+                ),
+              ),
+        ),
       ]),
     );
   }
